@@ -1,0 +1,14 @@
+# Variables de entorno y secretos
+.env
+.env.*
+
+# Entorno virtual
+.venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
