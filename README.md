@@ -1,84 +1,88 @@
+
 # AI Adoption Radar
 
-**A Data Engineering Portfolio Project**
+**An end-to-end Data Engineering project to analyze adoption signals across open-source AI technologies.**
 
-🌎 **English | Español**
+Author: Mateo
 
----
+## Project Overview
 
-# 🇬🇧 English
+AI Adoption Radar is a Data Engineering project designed to explore adoption signals across open-source AI technologies using data from independent public sources.
 
-## Overview
+The project collects, transforms, validates, and aggregates data from three platforms:
 
-AI Adoption Radar is a data engineering project designed to collect, process, and analyze independent signals related to the adoption and popularity of artificial intelligence technologies.
+- Hugging Face
+- GitHub
+- PyPI
 
-The project combines data from Hugging Face, GitHub, and PyPI to explore how AI models, repositories, and Python packages are being used and gaining attention across different platforms.
+The goal is to build a structured data pipeline that helps compare activity and visibility across AI-related models, repositories, and Python packages.
 
-The goal is to build a reproducible data pipeline and transform raw API responses into structured analytical datasets.
-
-## Objectives
-
-- Collect data from public APIs.
-- Build data ingestion pipelines.
-- Store raw data in a Bronze layer.
-- Clean and standardize datasets in a Silver layer.
-- Generate analytical datasets in a Gold layer.
-- Validate data quality at each stage.
-- Explore trends and indicators related to AI technology adoption.
+These metrics provide adoption signals, but they do not independently prove production usage or the number of active users.
 
 ## Data Sources
 
-| Source | Data collected |
-|---|---|
-| Hugging Face | Model downloads, likes, pipeline categories, and metadata. |
-| GitHub | Repository stars, forks, open issues, programming languages, and timestamps. |
-| PyPI | Daily download statistics for selected Python packages. |
+### 1. Hugging Face
 
-### Important data considerations
+Source: Hugging Face Hub API
 
-These metrics represent different signals and should not be interpreted as direct measurements of production adoption.
+Data collected:
+- Model ID
+- Downloads
+- Likes
+- Pipeline category
+- Library
+- Creation date
+- Tags
 
-- Hugging Face downloads do not represent unique users or production deployments.
-- GitHub stars and forks indicate repository interest, not necessarily actual usage.
-- PyPI download counts do not represent unique installations or active users.
-- Each source has its own scope, limitations, and measurement methodology.
+### 2. GitHub
 
-## Tech Stack
+Source: GitHub REST API
+
+Data collected:
+- Repository name
+- Stars
+- Forks
+- Open issues
+- Programming language
+- Topics
+- Creation and update dates
+
+### 3. PyPI
+
+Source: PyPI Stats API
+
+Data collected:
+- Package name
+- Daily downloads
+- Observation date
+- Download category
+
+The project uses the `with_mirrors` download category.
+
+## Data Architecture
+
+The pipeline follows the Medallion Architecture:
+
+### Bronze Layer
+Raw data collected from the source APIs and stored in JSON format.
+
+### Silver Layer
+Cleaned, structured, and validated data stored in Parquet format.
+
+### Gold Layer
+Aggregated datasets prepared for analytical queries and reporting.
+
+## Technology Stack
 
 - Python
 - Pandas
 - Requests
 - PyArrow
+- SQL
+- PostgreSQL (integration prepared)
 - JSON
 - Parquet
 - Git and GitHub
-
-## Architecture
-
-The project follows a Medallion Architecture:
-
-**Bronze — Raw Data**
-- Collects data from external APIs.
-- Stores original API responses in JSON format.
-
-**Silver — Cleaned Data**
-- Transforms and standardizes raw datasets.
-- Handles data types and missing values.
-- Stores structured datasets in Parquet format.
-
-**Gold — Analytical Data**
-- Aggregates data into analytical metrics.
-- Produces datasets ready for further analysis and reporting.
-
-## Data Quality
-
-The project includes validation scripts to check:
-
-- Missing values in critical fields.
-- Duplicate records.
-- Negative or invalid metric values.
-- Expected record counts.
-- Consistency between Silver and Gold aggregations.
 
 ## Project Structure
 
@@ -89,8 +93,13 @@ ai-adoption-radar/
 ├── src/
 │   ├── ingest/
 │   ├── transform/
-│   ├── load/
-│   └── common/
+│   └── load/
+│       └── postgres.py
+├── sql/
+│   └── queries/
+│       ├── 01_create_tables.sql
+│       ├── 02_load_gold_data.sql
+│       └── 03_analytical_queries.sql
 ├── scripts/
 │   ├── check.py
 │   └── validate_*.py
@@ -104,29 +113,71 @@ ai-adoption-radar/
 └── README.md
 ```
 
-Generated datasets are stored locally in the `data/` directory, which is excluded from Git version control.
+## Data Pipeline
 
-## Getting Started
+The project includes the following processing stages:
 
-### Requirements
+1. Extract data from public APIs.
+2. Store raw responses in the Bronze layer.
+3. Transform and clean datasets into the Silver layer.
+4. Aggregate metrics into the Gold layer.
+5. Validate data quality across processing stages.
+6. Prepare Gold datasets for PostgreSQL loading.
 
-- Python 3.14 or a compatible Python version.
-- Git.
+## Data Quality
 
-### Installation
+The project includes validation scripts to check:
 
-Clone the repository:
+- Missing values
+- Duplicate records
+- Negative metrics
+- Expected record counts
+- Consistency between Silver and Gold datasets
+- Aggregation accuracy
+
+A total of 45 validation checks have passed across the three data sources and their Gold datasets.
+
+## PostgreSQL Integration
+
+The PostgreSQL integration has been prepared but has not yet been executed against a live database.
+
+The repository includes:
+
+- PostgreSQL table definitions.
+- Parameterized SQL load statements.
+- Analytical SQL queries.
+- A Python loader to read Gold Parquet datasets and prepare database inserts.
+
+The loader is designed to use environment variables for database credentials rather than storing sensitive information in the source code.
+
+A real database connection and data load are still pending.
+
+## Analytical Queries
+
+The SQL queries cover:
+
+- Top Hugging Face model categories by total downloads.
+- GitHub programming languages ranked by repository stars.
+- PyPI packages ranked by total downloads.
+- Average daily package downloads.
+- Average model likes by category.
+
+## How to Run the Project
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/mateocaporusso/ai-adoption-radar.git
 cd ai-adoption-radar
 ```
 
-Create and activate a virtual environment:
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
+
+### 3. Activate the environment
 
 Windows PowerShell:
 
@@ -134,15 +185,13 @@ Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+### 4. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Running the pipelines
-
-Run the ingestion scripts:
+### 5. Run the ingestion scripts
 
 ```bash
 python src/ingest/huggingface.py
@@ -150,7 +199,7 @@ python src/ingest/github.py
 python src/ingest/pypi.py
 ```
 
-Run the Silver transformations:
+### 6. Run the transformation scripts
 
 ```bash
 python src/transform/huggingface.py
@@ -158,7 +207,7 @@ python src/transform/github.py
 python src/transform/pypi.py
 ```
 
-Run the Gold transformations:
+### 7. Generate Gold datasets
 
 ```bash
 python src/transform/gold_huggingface.py
@@ -166,7 +215,7 @@ python src/transform/gold_github.py
 python src/transform/gold_pypi.py
 ```
 
-Run the data quality validations:
+### 8. Run data quality validations
 
 ```bash
 python scripts/validate_huggingface.py
@@ -177,99 +226,127 @@ python scripts/validate_gold_github.py
 python scripts/validate_gold_pypi.py
 ```
 
-Run these stages in order because each transformation depends on the output of the previous stage.
-
 ## Current Status
 
-The Bronze, Silver, and Gold pipelines are implemented for all three data sources.
-
-The project currently uses local JSON and Parquet files for data storage. Pipeline execution is manual.
-
-Database loading, scheduled orchestration, and additional analytical reporting remain potential future improvements.
+| Component | Status |
+|---|---|
+| Hugging Face ingestion | Completed |
+| GitHub ingestion | Completed |
+| PyPI ingestion | Completed |
+| Bronze layer | Completed |
+| Silver layer | Completed |
+| Gold layer | Completed |
+| Data quality validations | 45 checks passed |
+| PostgreSQL schema | Prepared |
+| SQL analytical queries | Prepared |
+| Python PostgreSQL loader | Prepared |
+| Live PostgreSQL integration | Pending |
+| Scheduled orchestration | Pending |
 
 ## Limitations
 
-AI Adoption Radar explores observable platform signals. It does not claim to measure the complete AI market or prove that a technology is deployed in production.
+- Downloads do not represent unique users or confirmed production usage.
+- GitHub stars and forks are popularity signals, not direct measures of software usage.
+- The sources have different levels of granularity and should not be joined without an explicit technology mapping strategy.
+- Pipeline execution is currently manual.
+- PostgreSQL integration has not yet been tested against a live database.
 
-The results depend on the APIs, collection parameters, selected packages, and observation periods.
+## Future Improvements
+
+- Execute and validate the PostgreSQL integration.
+- Implement scheduled pipeline execution.
+- Develop analytical dashboards.
+- Build an explicit technology mapping registry across data sources.
+- Expand the number of tracked AI technologies.
 
 ---
 
-# 🇦🇷 Español
+# Radar de Adopción de IA
 
-## Descripción general
+**Un proyecto integral de Ingeniería de Datos para analizar señales de adopción de tecnologías de inteligencia artificial de código abierto.**
 
-AI Adoption Radar es un proyecto de ingeniería de datos diseñado para recopilar, procesar y analizar señales independientes relacionadas con la adopción y popularidad de tecnologías de inteligencia artificial.
+Autor: Mateo
 
-El proyecto combina datos de Hugging Face, GitHub y PyPI para explorar cómo los modelos de IA, repositorios y paquetes de Python se utilizan y ganan popularidad en diferentes plataformas.
+## Descripción del Proyecto
 
-El objetivo es construir un pipeline de datos reproducible y transformar respuestas crudas de APIs en conjuntos de datos estructurados y preparados para el análisis.
+AI Adoption Radar es un proyecto de Ingeniería de Datos diseñado para explorar señales de adopción de tecnologías de inteligencia artificial de código abierto mediante información de fuentes públicas independientes.
 
-## Objetivos
+El proyecto recopila, transforma, valida y agrega datos de tres plataformas:
 
-- Recopilar datos mediante APIs públicas.
-- Construir pipelines de ingesta.
-- Almacenar los datos originales en una capa Bronze.
-- Limpiar y estandarizar los datos en una capa Silver.
-- Generar conjuntos de datos analíticos en una capa Gold.
-- Validar la calidad de los datos en cada etapa.
-- Explorar tendencias e indicadores relacionados con la adopción de tecnologías de IA.
+- Hugging Face
+- GitHub
+- PyPI
 
-## Fuentes de datos
+El objetivo es construir un pipeline de datos estructurado que permita comparar actividad y visibilidad entre modelos de IA, repositorios y paquetes de Python.
 
-| Fuente | Datos recopilados |
-|---|---|
-| Hugging Face | Descargas de modelos, likes, categorías de tareas y metadatos. |
-| GitHub | Estrellas, forks, issues abiertos, lenguajes de programación y fechas. |
-| PyPI | Estadísticas diarias de descargas de paquetes seleccionados de Python. |
+Estas métricas representan señales de adopción, pero no demuestran por sí solas el uso en producción ni la cantidad de usuarios activos.
 
-### Consideraciones importantes sobre los datos
+## Fuentes de Datos
 
-Estas métricas representan señales diferentes y no deben interpretarse como mediciones directas de adopción en producción.
+### 1. Hugging Face
 
-- Las descargas de Hugging Face no representan usuarios únicos ni despliegues en producción.
-- Las estrellas y forks de GitHub indican interés en los repositorios, pero no necesariamente uso real.
-- Las descargas de PyPI no representan instalaciones únicas ni usuarios activos.
-- Cada fuente tiene su propio alcance, limitaciones y metodología de medición.
+Fuente: Hugging Face Hub API
 
-## Tecnologías
+Datos recopilados:
+- Identificador del modelo
+- Descargas
+- Likes
+- Categoría del modelo
+- Librería
+- Fecha de creación
+- Etiquetas
+
+### 2. GitHub
+
+Fuente: GitHub REST API
+
+Datos recopilados:
+- Nombre del repositorio
+- Estrellas
+- Forks
+- Issues abiertos
+- Lenguaje de programación
+- Tópicos
+- Fechas de creación y actualización
+
+### 3. PyPI
+
+Fuente: PyPI Stats API
+
+Datos recopilados:
+- Nombre del paquete
+- Descargas diarias
+- Fecha de observación
+- Categoría de descargas
+
+El proyecto utiliza la categoría de descargas `with_mirrors`.
+
+## Arquitectura de Datos
+
+El pipeline sigue la arquitectura Medallion:
+
+### Bronze
+Datos originales recopilados de las APIs y almacenados en formato JSON.
+
+### Silver
+Datos limpios, estructurados y validados, almacenados en formato Parquet.
+
+### Gold
+Conjuntos de datos agregados y preparados para consultas analíticas e informes.
+
+## Tecnologías Utilizadas
 
 - Python
 - Pandas
 - Requests
 - PyArrow
+- SQL
+- PostgreSQL (integración preparada)
 - JSON
 - Parquet
 - Git y GitHub
 
-## Arquitectura
-
-El proyecto utiliza una arquitectura Medallion:
-
-**Bronze — Datos crudos**
-- Recopila datos de APIs externas.
-- Almacena las respuestas originales en formato JSON.
-
-**Silver — Datos limpios**
-- Transforma y estandariza los conjuntos de datos originales.
-- Gestiona tipos de datos y valores faltantes.
-- Almacena los datos estructurados en formato Parquet.
-
-**Gold — Datos analíticos**
-- Agrupa los datos y calcula métricas analíticas.
-- Genera conjuntos de datos preparados para análisis e informes posteriores.
-
-## Calidad de datos
-
-El proyecto incluye scripts de validación para comprobar:
-
-- Valores faltantes en campos críticos.
-- Registros duplicados.
-- Métricas negativas o inválidas.
-- Cantidades de registros esperadas.
-- Consistencia entre las agregaciones Silver y Gold.
-
-## Estructura del proyecto
+## Estructura del Proyecto
 
 ```text
 ai-adoption-radar/
@@ -278,8 +355,13 @@ ai-adoption-radar/
 ├── src/
 │   ├── ingest/
 │   ├── transform/
-│   ├── load/
-│   └── common/
+│   └── load/
+│       └── postgres.py
+├── sql/
+│   └── queries/
+│       ├── 01_create_tables.sql
+│       ├── 02_load_gold_data.sql
+│       └── 03_analytical_queries.sql
 ├── scripts/
 │   ├── check.py
 │   └── validate_*.py
@@ -293,29 +375,71 @@ ai-adoption-radar/
 └── README.md
 ```
 
-Los conjuntos de datos generados se almacenan localmente en el directorio `data/`, que está excluido del control de versiones de Git.
+## Pipeline de Datos
 
-## Cómo ejecutar el proyecto
+El proyecto incluye las siguientes etapas:
 
-### Requisitos
+1. Extraer datos de APIs públicas.
+2. Almacenar las respuestas originales en Bronze.
+3. Transformar y limpiar los datos en Silver.
+4. Agregar métricas en Gold.
+5. Validar la calidad de los datos en las distintas etapas.
+6. Preparar los conjuntos Gold para su carga en PostgreSQL.
 
-- Python 3.14 o una versión compatible.
-- Git.
+## Calidad de Datos
 
-### Instalación
+El proyecto incluye scripts de validación para controlar:
 
-Clonar el repositorio:
+- Valores faltantes.
+- Registros duplicados.
+- Métricas negativas.
+- Cantidades esperadas de registros.
+- Consistencia entre Silver y Gold.
+- Exactitud de las agregaciones.
+
+Se aprobaron 45 controles de calidad distribuidos entre las tres fuentes y sus respectivos conjuntos Gold.
+
+## Integración con PostgreSQL
+
+La integración con PostgreSQL está preparada, pero todavía no fue ejecutada contra una base de datos real.
+
+El repositorio incluye:
+
+- Definición de tablas PostgreSQL.
+- Instrucciones SQL parametrizadas para la carga.
+- Consultas SQL analíticas.
+- Un cargador Python que lee los archivos Parquet de Gold y prepara las inserciones en la base de datos.
+
+El cargador está diseñado para utilizar variables de entorno para las credenciales, evitando almacenar información sensible en el código fuente.
+
+La conexión real y la carga de datos todavía están pendientes.
+
+## Consultas Analíticas
+
+Las consultas SQL permiten analizar:
+
+- Las principales categorías de modelos de Hugging Face por descargas totales.
+- Los lenguajes de programación de GitHub por estrellas acumuladas.
+- Los paquetes de PyPI por descargas totales.
+- El promedio diario de descargas de paquetes.
+- El promedio de likes de modelos por categoría.
+
+## Cómo Ejecutar el Proyecto
+
+### 1. Clonar el repositorio
 
 ```bash
 git clone https://github.com/mateocaporusso/ai-adoption-radar.git
 cd ai-adoption-radar
 ```
 
-Crear y activar un entorno virtual:
+### 2. Crear un entorno virtual
 
 ```bash
 python -m venv .venv
 ```
+
+### 3. Activar el entorno
 
 Windows PowerShell:
 
@@ -323,15 +447,13 @@ Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 ```
 
-Instalar las dependencias:
+### 4. Instalar dependencias
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Ejecución de los pipelines
-
-Ejecutar los scripts de ingesta:
+### 5. Ejecutar los scripts de ingesta
 
 ```bash
 python src/ingest/huggingface.py
@@ -339,7 +461,7 @@ python src/ingest/github.py
 python src/ingest/pypi.py
 ```
 
-Ejecutar las transformaciones Silver:
+### 6. Ejecutar las transformaciones
 
 ```bash
 python src/transform/huggingface.py
@@ -347,7 +469,7 @@ python src/transform/github.py
 python src/transform/pypi.py
 ```
 
-Ejecutar las transformaciones Gold:
+### 7. Generar los conjuntos Gold
 
 ```bash
 python src/transform/gold_huggingface.py
@@ -355,7 +477,7 @@ python src/transform/gold_github.py
 python src/transform/gold_pypi.py
 ```
 
-Ejecutar las validaciones de calidad:
+### 8. Ejecutar las validaciones de calidad
 
 ```bash
 python scripts/validate_huggingface.py
@@ -366,18 +488,35 @@ python scripts/validate_gold_github.py
 python scripts/validate_gold_pypi.py
 ```
 
-Las etapas deben ejecutarse en orden, ya que cada transformación depende de los resultados de la etapa anterior.
+## Estado Actual
 
-## Estado actual
-
-Los pipelines Bronze, Silver y Gold están implementados para las tres fuentes de datos.
-
-Actualmente, el proyecto utiliza archivos JSON y Parquet almacenados localmente. La ejecución de los pipelines es manual.
-
-La carga a bases de datos, la orquestación programada y los informes analíticos adicionales quedan como posibles mejoras futuras.
+| Componente | Estado |
+|---|---|
+| Ingesta de Hugging Face | Completada |
+| Ingesta de GitHub | Completada |
+| Ingesta de PyPI | Completada |
+| Capa Bronze | Completada |
+| Capa Silver | Completada |
+| Capa Gold | Completada |
+| Validaciones de calidad | 45 controles aprobados |
+| Esquema PostgreSQL | Preparado |
+| Consultas SQL analíticas | Preparadas |
+| Cargador Python para PostgreSQL | Preparado |
+| Integración real con PostgreSQL | Pendiente |
+| Orquestación programada | Pendiente |
 
 ## Limitaciones
 
-AI Adoption Radar explora señales observables en diferentes plataformas. No pretende medir la totalidad del mercado de IA ni demostrar que una tecnología está desplegada en producción.
+- Las descargas no representan usuarios únicos ni confirman uso en producción.
+- Las estrellas y los forks de GitHub son señales de popularidad, no medidas directas de utilización del software.
+- Las fuentes tienen distintos niveles de granularidad y no deben combinarse sin una estrategia explícita de mapeo entre tecnologías.
+- La ejecución del pipeline es actualmente manual.
+- La integración con PostgreSQL todavía no fue probada contra una base de datos real.
 
-Los resultados dependen de las APIs, los parámetros de recopilación, los paquetes seleccionados y los períodos observados.
+## Mejoras Futuras
+
+- Ejecutar y validar la integración con PostgreSQL.
+- Implementar la ejecución programada del pipeline.
+- Desarrollar dashboards analíticos.
+- Construir un registro explícito de correspondencias entre tecnologías y fuentes.
+- Ampliar la cantidad de tecnologías de IA analizadas.
