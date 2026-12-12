@@ -1,3 +1,4 @@
+
 {
   "huggingface": {
     "base_url": "https://huggingface.co/api/models",
@@ -24,7 +25,6 @@
       "scikit-learn",
       "openai",
       "langchain"
-    ],
-    "period": "month"
+    ]
   }
 }
