@@ -1,4 +1,3 @@
-
 {
   "huggingface": {
     "base_url": "https://huggingface.co/api/models",
@@ -16,5 +15,16 @@
       "order": "desc",
       "per_page": 100
     }
+  },
+  "pypi": {
+    "base_url": "https://pypistats.org/api/packages",
+    "packages": [
+      "transformers",
+      "torch",
+      "scikit-learn",
+      "openai",
+      "langchain"
+    ],
+    "period": "month"
   }
 }
